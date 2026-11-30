@@ -65,7 +65,7 @@ class Application(tk.Tk):
     def edit_workout(self):
         workout_id = self.selected_workout_id()
         if workout_id is not None:
-            WorkoutWindow(self, self.database, self.refresh, workout_id)
+            WorkoutWindow(self, self.database, self.refresh_workout_history(), workout_id)
 
     def delete_workout(self):
         workout_id = self.selected_workout_id()
@@ -76,7 +76,7 @@ class Application(tk.Tk):
                 self.database.delete_workout(workout_id)
                 self.refresh_workout_history()
             except sqlite3.Error as error:
-                messagebox.showerror("Cannot delete workout", str(error), parent=self)
+                messagebox.showerror("Error. Cannot Delete.", str(error), parent=self)
 
     def open_progress(self):
         ExerciseProgressWindow(self, self.database)

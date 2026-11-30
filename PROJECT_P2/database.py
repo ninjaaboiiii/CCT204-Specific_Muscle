@@ -1,4 +1,4 @@
-"""SQLite data model for FitTrack."""
+"""SQ LITE"""
 import sqlite3
 
 
@@ -22,7 +22,7 @@ EXERCISES = [
 class WorkoutDatabase:
     def __init__(self, filename="fittrack.db"):
         self.conn = sqlite3.connect(filename)
-        # SQLite requires this setting to enforce foreign key constraints.
+        # SQLite
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.setup()
 
