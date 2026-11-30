@@ -3,8 +3,8 @@ import sqlite3
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from database import Database
-from views import WorkoutWindow, ProgressWindow
+from database import WorkoutDatabase
+from views import ExerciseProgressWindow, WorkoutWindow
 
 
 class Application(tk.Tk):
@@ -13,9 +13,9 @@ class Application(tk.Tk):
         self.database = database
         self.title("FitTrack - Workout History")
         self.geometry("800x460")
-        self.protocol("WM_DELETE_WINDOW", self.close)
+        self.protocol("WM_DELETE_WINDOW", self.close_application)
         self.build_widgets()
-        self.refresh()
+        self.refresh_workout_history()
 
     def build_widgets(self):
         frame = ttk.Frame(self, padding=18)
@@ -24,8 +24,8 @@ class Application(tk.Tk):
         ttk.Label(frame, text="Log strength training and review your progress.").pack(anchor="w")
         toolbar = ttk.Frame(frame)
         toolbar.pack(fill="x", pady=14)
-        for text, command in [("Log Workout", self.add), ("Edit Selected", self.edit),
-                              ("Delete Selected", self.delete), ("View Progress", self.progress)]:
+        for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
+                              ("Delete Selected", self.delete_workout), ("View Progress", self.open_progress)]:
             ttk.Button(toolbar, text=text, command=command).pack(side="left", padx=(0, 6))
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
@@ -42,7 +42,7 @@ class Application(tk.Tk):
         self.status = ttk.Label(frame, text="")
         self.status.pack(anchor="w", pady=(10, 0))
 
-    def refresh(self):
+    def refresh_workout_history(self):
         for item in self.tree.get_children():
             self.tree.delete(item)
         records = self.database.get_workouts()
@@ -51,7 +51,7 @@ class Application(tk.Tk):
         self.status.config(text=f"{len(records)} workout entries" if records else
                            "No entries yet. Select Log Workout to begin.")
 
-    def selected_id(self):
+    def selected_workout_id(self):
         selected = self.tree.selection()
         if not selected:
             messagebox.showwarning("Select a workout", "Select a workout in the history first.",
@@ -59,33 +59,33 @@ class Application(tk.Tk):
             return None
         return int(selected[0])
 
-    def add(self):
-        WorkoutWindow(self, self.database, self.refresh)
+    def open_workout_form(self):
+        WorkoutWindow(self, self.database, self.refresh_workout_history)
 
-    def edit(self):
-        workout_id = self.selected_id()
+    def edit_workout(self):
+        workout_id = self.selected_workout_id()
         if workout_id is not None:
             WorkoutWindow(self, self.database, self.refresh, workout_id)
 
-    def delete(self):
-        workout_id = self.selected_id()
+    def delete_workout(self):
+        workout_id = self.selected_workout_id()
         if workout_id is None:
             return
         if messagebox.askyesno("Delete workout", "Delete the selected workout?", parent=self):
             try:
                 self.database.delete_workout(workout_id)
-                self.refresh()
+                self.refresh_workout_history()
             except sqlite3.Error as error:
                 messagebox.showerror("Cannot delete workout", str(error), parent=self)
 
-    def progress(self):
-        ProgressWindow(self, self.database)
+    def open_progress(self):
+        ExerciseProgressWindow(self, self.database)
 
-    def close(self):
+    def close_application(self):
         self.database.close()
         self.destroy()
 
 
 if __name__ == "__main__":
-    database = Database("fittrack.db")
+    database = WorkoutDatabase("fittrack.db")
     Application(database).mainloop()

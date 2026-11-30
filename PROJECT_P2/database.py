@@ -19,7 +19,7 @@ EXERCISES = [
 ]
 
 
-class Database:
+class WorkoutDatabase:
     def __init__(self, filename="fittrack.db"):
         self.conn = sqlite3.connect(filename)
         # SQLite requires this setting to enforce foreign key constraints.
@@ -93,14 +93,14 @@ class Database:
         cursor.execute("DELETE FROM workouts WHERE workout_id = ?", (workout_id,))
         self.conn.commit()
 
-    def get_progress(self, exercise_id):
+    def get_progress_history(self, exercise_id):
         cursor = self.conn.cursor()
         cursor.execute("""SELECT date, weight FROM workouts
                           WHERE exercise_id = ? ORDER BY date, workout_id""",
                        (exercise_id,))
         return cursor.fetchall()
 
-    def get_stats(self, exercise_id):
+    def get_exercise_stats(self, exercise_id):
         cursor = self.conn.cursor()
         cursor.execute("""SELECT COUNT(*), MAX(weight), AVG(weight)
                           FROM workouts WHERE exercise_id = ?""",

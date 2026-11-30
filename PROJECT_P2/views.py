@@ -46,8 +46,8 @@ class WorkoutWindow(tk.Toplevel):
         self.title("Log Workout" if workout_id is None else "Edit Workout")
         self.resizable(False, False)
 
-        self.date_var = tk.StringVar()
-        self.group_var = tk.StringVar()
+        self.workout_date_var = tk.StringVar()
+        self.muscle_group_var = tk.StringVar()
         self.exercise_var = tk.StringVar()
         self.sets_var = tk.StringVar()
         self.reps_var = tk.StringVar()
@@ -57,8 +57,8 @@ class WorkoutWindow(tk.Toplevel):
         form.pack(fill="both", expand=True)
         ttk.Label(form, text=self.title(), font=("Arial", 18, "bold")).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 14))
-        fields = [("Date (YYYY-MM-DD)", self.date_var),
-                  ("Muscle group", self.group_var),
+        fields = [("Date (YYYY-MM-DD)", self.workout_date_var),
+                  ("Muscle group", self.muscle_group_var),
                   ("Exercise", self.exercise_var), ("Sets", self.sets_var),
                   ("Reps per set", self.reps_var), ("Weight (lbs)", self.weight_var)]
         groups = []
@@ -86,7 +86,7 @@ class WorkoutWindow(tk.Toplevel):
             row=8, column=0, sticky="ew", padx=(0, 6))
         ttk.Button(form, text="Cancel", command=self.destroy).grid(
             row=8, column=1, sticky="ew")
-        self.group_var.set(groups[0])
+        self.muscle_group_var.set(groups[0])
         self.change_group()
         if workout_id is not None:
             self.load_workout()
@@ -97,7 +97,7 @@ class WorkoutWindow(tk.Toplevel):
     def change_group(self, event=None):
         names = []
         for exercise in self.exercises:
-            if exercise[2] == self.group_var.get():
+            if exercise[2] == self.muscle_group_var.get():
                 names.append(exercise[1])
         self.exercise_box.config(values=names)
         self.exercise_var.set(names[0] if names else "")
@@ -111,17 +111,17 @@ class WorkoutWindow(tk.Toplevel):
         exercise_id, workout_date, sets, reps, weight = record
         for exercise in self.exercises:
             if exercise[0] == exercise_id:
-                self.group_var.set(exercise[2])
+                self.muscle_group_var.set(exercise[2])
                 self.change_group()
                 self.exercise_var.set(exercise[1])
-        self.date_var.set(workout_date)
+        self.workout_date_var.set(workout_date)
         self.sets_var.set(str(sets))
         self.reps_var.set(str(reps))
         self.weight_var.set(str(weight))
 
     def save(self):
         try:
-            values = validate_workout(self.date_var.get(), self.sets_var.get(),
+            values = validate_workout(self.workout_date_var.get(), self.sets_var.get(),
                                       self.reps_var.get(), self.weight_var.get())
             exercise_id = None
             for exercise in self.exercises:
@@ -142,7 +142,7 @@ class WorkoutWindow(tk.Toplevel):
         self.destroy()
 
 
-class ProgressWindow(tk.Toplevel):
+class ExerciseProgressWindow(tk.Toplevel):
     def __init__(self, parent, database):
         super().__init__(parent)
         self.database = database
@@ -183,13 +183,13 @@ class ProgressWindow(tk.Toplevel):
         for exercise in self.exercises:
             if exercise[1] == self.exercise_var.get():
                 exercise_id = exercise[0]
-        count, highest, average = self.database.get_stats(exercise_id)
+        count, highest_weight, average_weight = self.database.get_exercise_stats(exercise_id)
         for item in self.tree.get_children():
             self.tree.delete(item)
         if count == 0:
             self.summary.config(text="No workouts logged for this exercise.")
             return
-        self.summary.config(text=f"Entries: {count}   |   Best: {highest:g} lbs   |   "
-                                 f"Average: {average:.1f} lbs")
-        for row in self.database.get_progress(exercise_id):
+        self.summary.config(text=f"Entries: {count}   |   Best: {highest_weight:g} lbs   |   "
+                                 f"Average: {average_weight:.1f} lbs")
+        for row in self.database.get_progress_history(exercise_id):
             self.tree.insert("", "end", values=row)
