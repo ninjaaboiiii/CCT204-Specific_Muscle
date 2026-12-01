@@ -71,7 +71,7 @@ class Application(ctk.CTk):
     def edit_workout(self):
         workout_id = self.selected_workout_id()
         if workout_id is not None:
-            WorkoutWindow(self, self.database, self.refresh_workout_history(), workout_id)
+            WorkoutWindow(self, self.database, self.refresh_workout_history, workout_id)
 
     def delete_workout(self):
         workout_id = self.selected_workout_id()
