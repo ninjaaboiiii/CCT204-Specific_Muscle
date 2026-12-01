@@ -1,13 +1,17 @@
 """FitTrack main application and workout history."""
 import sqlite3
 import tkinter as tk
+import customtkinter as ctk
 from tkinter import ttk, messagebox
 
 from database import WorkoutDatabase
 from views import ExerciseProgressWindow, WorkoutWindow
 
+#CREATING COLOR
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("blue")
 
-class Application(tk.Tk):
+class Application(ctk.CTk):
     def __init__(self, database):
         super().__init__()
         self.database = database
@@ -26,7 +30,9 @@ class Application(tk.Tk):
         toolbar.pack(fill="x", pady=14)
         for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
                               ("Delete Selected", self.delete_workout), ("View Progress", self.open_progress)]:
-            ttk.Button(toolbar, text=text, command=command).pack(side="left", padx=(0, 6))
+
+        #CREATING MODERN BUTTON
+            ctk.CTkButton(toolbar, text=text, command=command).pack(side="left", padx=(0, 6))
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
         columns = ("Date", "Exercise", "Sets", "Reps", "Weight (lbs)")
