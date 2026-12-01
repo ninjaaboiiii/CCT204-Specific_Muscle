@@ -21,13 +21,18 @@ class Application(ctk.CTk):
         self.build_widgets()
         self.refresh_workout_history()
 
+    # Styling the main frame and labels
     def build_widgets(self):
-        frame = ttk.Frame(self, padding=18)
-        frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="FitTrack", font=("Arial", 24, "bold")).pack(anchor="w")
-        ttk.Label(frame, text="Log strength training and review your progress.").pack(anchor="w")
+        frame = ctk.CTkFrame(self, corner_radius=12)
+        frame.pack(fill="both", expand=True, padx=18, pady=18)
+        ctk.CTkLabel(frame, text="FitTrack",
+                     font=("Arial", 28, "bold")).pack(anchor="w", padx=18, pady=(12, 0))
+        ctk.CTkLabel(frame, text="Log strength training and review your progress.",
+                     text_color="gray").pack(anchor="w", padx=18)
         toolbar = ttk.Frame(frame)
         toolbar.pack(fill="x", pady=14)
+
+
         for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
                               ("Delete Selected", self.delete_workout), ("View Progress", self.open_progress)]:
 
