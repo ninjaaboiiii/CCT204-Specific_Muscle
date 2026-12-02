@@ -29,8 +29,11 @@ class Application(ctk.CTk):
                      font=("Arial", 28, "bold")).pack(anchor="w", padx=18, pady=(12, 0))
         ctk.CTkLabel(frame, text="Log strength training and review your progress.",
                      text_color="gray").pack(anchor="w", padx=18)
-        toolbar = ttk.Frame(frame)
-        toolbar.pack(fill="x", pady=14)
+
+        #TOOL BAR STYLING
+
+        toolbar = ctk.CTkFrame(frame, fg_color="transparent")
+        toolbar.pack(fill="x", padx=18, pady=14)
 
 
         for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
