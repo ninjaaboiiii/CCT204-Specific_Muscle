@@ -25,10 +25,19 @@ class Application(ctk.CTk):
     def build_widgets(self):
         frame = ctk.CTkFrame(self, corner_radius=12)
         frame.pack(fill="both", expand=True, padx=18, pady=18)
+
+        #TITLE
         ctk.CTkLabel(frame, text="FitTrack",
                      font=("Arial", 28, "bold")).pack(anchor="w", padx=18, pady=(12, 0))
+
+        #BOTTOM WORDS FOR ENCOURAGEMENT
         ctk.CTkLabel(frame, text="Log strength training and review your progress.",
                      text_color="gray").pack(anchor="w", padx=18)
+
+        #XP BAR
+        self.xp_label = ctk.CTkLabel(frame,text="")
+        self.xp_label.pack(anchor="w", padx=18)
+
 
         #TOOL BAR STYLING
 
@@ -65,6 +74,11 @@ class Application(ctk.CTk):
         xp = len(records) * 20
         level = xp // 100 + 1
         progress = (xp % 100 ) / 100
+
+        #DISPLAYS XP LINE
+        self.xp_label.configure(text=f"Level {level} | {xp % 100}/100 XP")
+
+
 
         for record in records:
             self.tree.insert("", "end", iid=str(record[0]), values=record[1:])
@@ -110,5 +124,5 @@ class Application(ctk.CTk):
 
 
 if __name__ == "__main__":
-    database = WorkoutDatabase("fittrack.db")
+    database = WorkoutDatabase("ChestTracking.db")
     Application(database).mainloop()

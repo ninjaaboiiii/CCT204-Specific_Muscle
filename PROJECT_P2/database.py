@@ -4,18 +4,10 @@ import sqlite3
 
 EXERCISES = [
     ("Bench Press", "Chest"),
+    ("Incline Bench Press", "Chest"),
+    ("Dumbbell Press", "Chest"),
     ("Incline Dumbbell Press", "Chest"),
-    ("Chest Fly", "Chest"),
-    ("Deadlift", "Back"),
-    ("Lat Pulldown", "Back"),
-    ("Seated Row", "Back"),
-    ("Squat", "Legs"),
-    ("Leg Press", "Legs"),
-    ("Leg Curl", "Legs"),
-    ("Shoulder Press", "Shoulders"),
-    ("Lateral Raise", "Shoulders"),
-    ("Bicep Curl", "Arms"),
-    ("Tricep Extension", "Arms"),
+    ("Cable Fly", "Chest"),
 ]
 
 
