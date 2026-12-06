@@ -47,7 +47,7 @@ class WorkoutWindow(tk.Toplevel):
         self.resizable(False, False)
 
         self.workout_date_var = tk.StringVar()
-        self.muscle_group_var = tk.StringVar()
+
         self.exercise_var = tk.StringVar()
         self.sets_var = tk.StringVar()
         self.reps_var = tk.StringVar()
@@ -57,28 +57,29 @@ class WorkoutWindow(tk.Toplevel):
         form.pack(fill="both", expand=True)
         ttk.Label(form, text=self.title(), font=("Arial", 18, "bold")).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 14))
-        fields = [("Date (YYYY-MM-DD)", self.workout_date_var),
-                  ("Muscle group", self.muscle_group_var),
-                  ("Exercise", self.exercise_var), ("Sets", self.sets_var),
-                  ("Reps per set", self.reps_var), ("Weight (lbs)", self.weight_var)]
-        groups = []
-        for exercise in self.exercises:
-            if exercise[2] not in groups:
-                groups.append(exercise[2])
+
+        fields = [
+            ("Date (YYYY-MM-DD)", self.workout_date_var),
+            ("Exercise", self.exercise_var),
+            ("Sets", self.sets_var),
+            ("Reps per set", self.reps_var),
+            ("Weight (lbs)", self.weight_var)
+        ]
+
         for row, (label, variable) in enumerate(fields, start=1):
-            ttk.Label(form, text=label).grid(row=row, column=0, sticky="w",
-                                            padx=(0, 12), pady=6)
-            if label == "Muscle group":
+            ttk.Label(form, text=label).grid(row=row, column=0,
+                                             sticky="w", padx=(0, 12), pady=6)
+
+            if label == "Exercise":
                 widget = ttk.Combobox(form, textvariable=variable,
-                                      values=groups, state="readonly", width=25)
-                widget.bind("<<ComboboxSelected>>", self.change_group)
-            elif label == "Exercise":
-                widget = ttk.Combobox(form, textvariable=variable,
+                                      values=[exercise[1] for exercise in self.exercises],
                                       state="readonly", width=25)
-                self.exercise_box = widget
             else:
                 widget = ttk.Entry(form, textvariable=variable, width=28)
+
             widget.grid(row=row, column=1, sticky="ew", pady=6)
+
+
         ttk.Label(form, text="Use one weight and rep count for all sets in an entry.",
                   wraplength=330).grid(row=7, column=0, columnspan=2,
                                        sticky="w", pady=(8, 12))
@@ -86,21 +87,14 @@ class WorkoutWindow(tk.Toplevel):
             row=8, column=0, sticky="ew", padx=(0, 6))
         ttk.Button(form, text="Cancel", command=self.destroy).grid(
             row=8, column=1, sticky="ew")
-        self.muscle_group_var.set(groups[0])
-        self.change_group()
+        self.exercise_var.set(self.exercises[0][1])
         if workout_id is not None:
             self.load_workout()
         if self.winfo_exists():
             self.focus_set()
             self.grab_set()
 
-    def change_group(self, event=None):
-        names = []
-        for exercise in self.exercises:
-            if exercise[2] == self.muscle_group_var.get():
-                names.append(exercise[1])
-        self.exercise_box.config(values=names)
-        self.exercise_var.set(names[0] if names else "")
+
 
     def load_workout(self):
         record = self.database.get_workout(self.workout_id)
@@ -111,9 +105,8 @@ class WorkoutWindow(tk.Toplevel):
         exercise_id, workout_date, sets, reps, weight = record
         for exercise in self.exercises:
             if exercise[0] == exercise_id:
-                self.muscle_group_var.set(exercise[2])
-                self.change_group()
                 self.exercise_var.set(exercise[1])
+
         self.workout_date_var.set(workout_date)
         self.sets_var.set(str(sets))
         self.reps_var.set(str(reps))

@@ -50,6 +50,8 @@ class Application(ctk.CTk):
 
         #CREATING MODERN BUTTON
             ctk.CTkButton(toolbar, text=text, command=command).pack(side="left", padx=(0, 6))
+
+
         table = ttk.Frame(frame)
         table.pack(fill="both", expand=True)
         columns = ("Date", "Exercise", "Sets", "Reps", "Weight (lbs)")
@@ -62,7 +64,8 @@ class Application(ctk.CTk):
         self.tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
-        self.status = ttk.Label(frame, text="")
+
+        self.status = ctk.CTkLabel(frame, text="")
         self.status.pack(anchor="w", pady=(10, 0))
 
     def refresh_workout_history(self):
@@ -78,11 +81,9 @@ class Application(ctk.CTk):
         #DISPLAYS XP LINE
         self.xp_label.configure(text=f"Level {level} | {xp % 100}/100 XP")
 
-
-
         for record in records:
             self.tree.insert("", "end", iid=str(record[0]), values=record[1:])
-        self.status.config(text=f"{len(records)} workout entries" if records else
+        self.status.configure(text=f"{len(records)} workout entries" if records else
                            "No entries yet. Select Log Workout to begin.")
 
 
