@@ -15,8 +15,8 @@ class Application(ctk.CTk):
     def __init__(self, database):
         super().__init__()
         self.database = database
-        self.title("FitTrack - Workout History")
-        self.geometry("800x460")
+        self.title("ChestTracker")
+        self.geometry("650x460")
         self.protocol("WM_DELETE_WINDOW", self.close_application)
         self.build_widgets()
         self.refresh_workout_history()
@@ -27,23 +27,22 @@ class Application(ctk.CTk):
         frame.pack(fill="both", expand=True, padx=18, pady=18)
 
         #TITLE
-        ctk.CTkLabel(frame, text="FitTrack",
-                     font=("Arial", 28, "bold")).pack(anchor="w", padx=18, pady=(12, 0))
+        ctk.CTkLabel(frame, text="Chest Tracker",
+                     font=("Arial", 28, "bold")).pack(anchor="c", padx=18, pady=(12, 0))
 
         #BOTTOM WORDS FOR ENCOURAGEMENT
-        ctk.CTkLabel(frame, text="Log strength training and review your progress.",
-                     text_color="gray").pack(anchor="w", padx=18)
+        ctk.CTkLabel(frame, text="Lets log what exercises you done with your chest.",
+                     text_color="gray").pack(anchor="c", padx=18)
 
         #XP BAR
         self.xp_label = ctk.CTkLabel(frame,text="")
-        self.xp_label.pack(anchor="w", padx=18)
+        self.xp_label.pack( anchor="c", padx=18)
 
 
         #TOOL BAR STYLING
 
         toolbar = ctk.CTkFrame(frame, fg_color="transparent")
-        toolbar.pack(fill="x", padx=18, pady=14)
-
+        toolbar.pack( padx=18, pady=14)
 
         for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
                               ("Delete Selected", self.delete_workout), ("View Progress", self.open_progress)]:
