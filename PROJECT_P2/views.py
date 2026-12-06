@@ -1,6 +1,7 @@
 """Tkinter form and progress windows."""
 import tkinter as tk
 from tkinter import ttk, messagebox
+import customtkinter as ctk
 import re
 import sqlite3
 
@@ -36,7 +37,7 @@ def validate_workout(date_text, sets_text, reps_text, weight_text):
     return date_text, sets, reps, weight
 
 
-class WorkoutWindow(tk.Toplevel):
+class WorkoutWindow(ctk.CTkToplevel):
     def __init__(self, parent, database, on_save, workout_id=None):
         super().__init__(parent)
         self.database = database
@@ -53,9 +54,9 @@ class WorkoutWindow(tk.Toplevel):
         self.reps_var = tk.StringVar()
         self.weight_var = tk.StringVar()
 
-        form = ttk.Frame(self, padding=20)
-        form.pack(fill="both", expand=True)
-        ttk.Label(form, text=self.title(), font=("Arial", 18, "bold")).grid(
+        form = ctk.CTkFrame(self)
+        form.pack(fill="both", expand=True, padx=20, pady=20)
+        ctk.CTkLabel(form, text=self.title(), font=("Arial", 18, "bold")).grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 14))
 
         fields = [
@@ -67,25 +68,25 @@ class WorkoutWindow(tk.Toplevel):
         ]
 
         for row, (label, variable) in enumerate(fields, start=1):
-            ttk.Label(form, text=label).grid(row=row, column=0,
+            ctk.CTkLabel(form, text=label).grid(row=row, column=0,
                                              sticky="w", padx=(0, 12), pady=6)
 
             if label == "Exercise":
-                widget = ttk.Combobox(form, textvariable=variable,
-                                      values=[exercise[1] for exercise in self.exercises],
-                                      state="readonly", width=25)
+                widget = ctk.CTkComboBox(form, variable=variable,
+                                        values=[exercise[1] for exercise in self.exercises],
+                                        state="readonly", width=200)
             else:
-                widget = ttk.Entry(form, textvariable=variable, width=28)
+                widget = ctk.CTkEntry(form, textvariable=variable, width=200)
 
             widget.grid(row=row, column=1, sticky="ew", pady=6)
 
 
-        ttk.Label(form, text="Use one weight and rep count for all sets in an entry.",
-                  wraplength=330).grid(row=7, column=0, columnspan=2,
-                                       sticky="w", pady=(8, 12))
-        ttk.Button(form, text="Save", command=self.save).grid(
+        ctk.CTkLabel(form, text="Use one weight and rep count for all sets in an entry.",
+                     wraplength=330).grid(row=7, column=0, columnspan=2,
+                                          sticky="w", pady=(8, 12))
+        ctk.CTkButton(form, text="Save", command=self.save).grid(
             row=8, column=0, sticky="ew", padx=(0, 6))
-        ttk.Button(form, text="Cancel", command=self.destroy).grid(
+        ctk.CTkButton(form, text="Cancel", command=self.destroy).grid(
             row=8, column=1, sticky="ew")
         self.exercise_var.set(self.exercises[0][1])
         if workout_id is not None:
