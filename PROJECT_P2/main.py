@@ -60,10 +60,19 @@ class Application(ctk.CTk):
         for item in self.tree.get_children():
             self.tree.delete(item)
         records = self.database.get_workouts()
+
+        #ADD XP, INCENTIVE TO ADD WORKOUTS
+        xp = len(records) * 20
+        level = xp // 100 + 1
+        progress = (xp % 100 ) / 100
+
         for record in records:
             self.tree.insert("", "end", iid=str(record[0]), values=record[1:])
         self.status.config(text=f"{len(records)} workout entries" if records else
                            "No entries yet. Select Log Workout to begin.")
+
+
+
 
     def selected_workout_id(self):
         selected = self.tree.selection()
