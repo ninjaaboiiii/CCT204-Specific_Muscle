@@ -16,7 +16,7 @@ class Application(ctk.CTk):
         super().__init__()
         self.database = database
         self.title("ChestTracker")
-        self.geometry("650x460")
+        self.geometry("1000x460")
         self.protocol("WM_DELETE_WINDOW", self.close_application)
         self.build_widgets()
         self.refresh_workout_history()
@@ -26,32 +26,41 @@ class Application(ctk.CTk):
         frame = ctk.CTkFrame(self, corner_radius=12)
         frame.pack(fill="both", expand=True, padx=18, pady=18)
 
+
+    #Menu move to the left
+        sidebar = ctk.CTkFrame(frame)
+        sidebar.pack(side="left", fill="y", padx= 10, pady= 10)
+
+    #main menu
+        content = ctk.CTkFrame(frame)
+        content.pack(side="right", fill="both", expand=True)
+
         #TITLE
-        ctk.CTkLabel(frame, text="Chest Tracker",
+        ctk.CTkLabel(sidebar, text="Chest Tracker",
                      font=("Arial", 28, "bold")).pack(anchor="c", padx=18, pady=(12, 0))
 
         #BOTTOM WORDS FOR ENCOURAGEMENT
-        ctk.CTkLabel(frame, text="Lets log what exercises you done with your chest.",
+        ctk.CTkLabel(sidebar, text="Lets log what exercises you done with your chest.",
                      text_color="gray").pack(anchor="c", padx=18)
 
         #XP BAR
-        self.xp_label = ctk.CTkLabel(frame,text="")
+        self.xp_label = ctk.CTkLabel(sidebar,text="")
         self.xp_label.pack( anchor="c", padx=18)
 
 
         #TOOL BAR STYLING
 
-        toolbar = ctk.CTkFrame(frame, fg_color="transparent")
+        toolbar = ctk.CTkFrame(sidebar, fg_color="transparent")
         toolbar.pack( padx=18, pady=14)
 
         for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
                               ("Delete Selected", self.delete_workout), ("View Progress", self.open_progress)]:
 
         #CREATING MODERN BUTTON
-            ctk.CTkButton(toolbar, text=text, command=command).pack(side="left", padx=(0, 6))
+            ctk.CTkButton(toolbar, text=text, command=command).pack(fill = "x", pady=6)
 
 
-        table = ttk.Frame(frame)
+        table = ttk.Frame(content)
         table.pack(fill="both", expand=True)
         columns = ("Date", "Exercise", "Sets", "Reps", "Weight (lbs)")
         self.tree = ttk.Treeview(table, columns=columns, show="headings",
@@ -64,7 +73,7 @@ class Application(ctk.CTk):
         scrollbar.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
 
-        self.status = ctk.CTkLabel(frame, text="")
+        self.status = ctk.CTkLabel(content, text="")
         self.status.pack(anchor="w", pady=(10, 0))
 
     def refresh_workout_history(self):
