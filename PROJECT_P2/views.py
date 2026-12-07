@@ -1,4 +1,3 @@
-"""Tkinter form and progress windows."""
 import tkinter as tk
 from tkinter import ttk, messagebox
 import customtkinter as ctk
@@ -6,8 +5,8 @@ import re
 import sqlite3
 
 
+# CHECK ITS VALIDITY
 def validate_workout(date_text, sets_text, reps_text, weight_text):
-    """Convert form input to valid database values or raise ValueError."""
     date_text = date_text.strip()
     if not re.match(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", date_text):
         raise ValueError("Enter the date as YYYY-MM-DD.")
@@ -24,10 +23,13 @@ def validate_workout(date_text, sets_text, reps_text, weight_text):
     if day < 1 or day > days[month - 1]:
         raise ValueError("Enter a valid date.")
 
+ # CONVERTING STRING TO NUMBERS
     try:
         sets = int(sets_text)
         reps = int(reps_text)
         weight = float(weight_text)
+
+# IF ERROR OCCURS
     except ValueError:
         raise ValueError("Sets and reps must be whole numbers; weight must be a number.")
     if not 1 <= sets <= 100 or not 1 <= reps <= 1000:
@@ -67,10 +69,12 @@ class WorkoutWindow(ctk.CTkToplevel):
             ("Weight (lbs)", self.weight_var)
         ]
 
+        # Creating the labels & input
         for row, (label, variable) in enumerate(fields, start=1):
             ctk.CTkLabel(form, text=label).grid(row=row, column=0,
                                              sticky="w", padx=(0, 12), pady=6)
 
+            #Displaing the types of chest workouts
             if label == "Exercise":
                 widget = ctk.CTkComboBox(form, variable=variable,
                                         values=[exercise[1] for exercise in self.exercises],
@@ -79,6 +83,7 @@ class WorkoutWindow(ctk.CTkToplevel):
                 widget = ctk.CTkEntry(form, textvariable=variable, width=200)
 
             widget.grid(row=row, column=1, sticky="ew", pady=6)
+
 
 
         ctk.CTkLabel(form, text="Use one weight and rep count for all sets in an entry.",
@@ -96,7 +101,7 @@ class WorkoutWindow(ctk.CTkToplevel):
             self.grab_set()
 
 
-
+     # GRABING SAVED WORKOUT
     def load_workout(self):
         record = self.database.get_workout(self.workout_id)
         if record is None:
@@ -108,6 +113,8 @@ class WorkoutWindow(ctk.CTkToplevel):
             if exercise[0] == exercise_id:
                 self.exercise_var.set(exercise[1])
 
+
+        # THE USERS INPUTS
         self.workout_date_var.set(workout_date)
         self.sets_var.set(str(sets))
         self.reps_var.set(str(reps))
@@ -135,7 +142,7 @@ class WorkoutWindow(ctk.CTkToplevel):
         self.on_save()
         self.destroy()
 
-
+# WINDOW OF EXERCISE PROGRESS
 class ExerciseProgressWindow(tk.Toplevel):
     def __init__(self, parent, database):
         super().__init__(parent)
@@ -177,7 +184,11 @@ class ExerciseProgressWindow(tk.Toplevel):
         for exercise in self.exercises:
             if exercise[1] == self.exercise_var.get():
                 exercise_id = exercise[0]
+
+        # GETS THE COUNT, BEST WEIGHT, AND AVG
         count, highest_weight, average_weight = self.database.get_exercise_stats(exercise_id)
+
+
         for item in self.tree.get_children():
             self.tree.delete(item)
         if count == 0:
@@ -185,5 +196,6 @@ class ExerciseProgressWindow(tk.Toplevel):
             return
         self.summary.config(text=f"Entries: {count}   |   Best: {highest_weight:g} lbs   |   "
                                  f"Average: {average_weight:.1f} lbs")
+        #SHOWS THE LAST WORKOUT TABLE
         for row in self.database.get_progress_history(exercise_id):
             self.tree.insert("", "end", values=row)

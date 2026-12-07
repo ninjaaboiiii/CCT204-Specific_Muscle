@@ -14,7 +14,8 @@ EXERCISES = [
 class WorkoutDatabase:
     def __init__(self, filename="fittrack.db"):
         self.conn = sqlite3.connect(filename)
-        # SQLite
+
+
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.setup()
 

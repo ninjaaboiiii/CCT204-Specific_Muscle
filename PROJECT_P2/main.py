@@ -16,7 +16,7 @@ class Application(ctk.CTk):
         super().__init__()
         self.database = database
         self.title("ChestTracker")
-        self.geometry("1000x460")
+        self.geometry("1000x350")
         self.protocol("WM_DELETE_WINDOW", self.close_application)
         self.build_widgets()
         self.refresh_workout_history()
