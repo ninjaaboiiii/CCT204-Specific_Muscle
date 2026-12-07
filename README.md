@@ -7,14 +7,14 @@ Desktop Application designed to help keep track of strength training workouts an
 TOOLS THAT WERE USED
 
 Python
-Tkinter
 CustomTkinter
 SQLite
 Github
 
 HOW TO RUN.
 
-INSTALL PYTHON.
-INSTALL CUSTOM TKINTER
+DOWNLOAD FILE
+CLICK PROJECT_2 (MAKE SURE TO HAVE PYTHON)
+INSTALL CUSTOM TKINTER, SQLITE
 RUN MAIN.PY.
 
