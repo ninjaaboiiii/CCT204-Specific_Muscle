@@ -2,6 +2,7 @@
 import sqlite3
 
 
+#TYPES OF EXERCISES
 EXERCISES = [
     ("Bench Press", "Chest"),
     ("Incline Bench Press", "Chest"),
@@ -12,15 +13,19 @@ EXERCISES = [
 
 
 class WorkoutDatabase:
-    def __init__(self, filename="fittrack.db"):
+    def __init__(self, filename="ChestTracking.db"):
+        #CONNECTING SQLITE
         self.conn = sqlite3.connect(filename)
 
-
+        #ENFORCING
         self.conn.execute("PRAGMA foreign_keys = ON")
+
+        # CREATING THE TABLE
         self.setup()
 
     def setup(self):
         cursor = self.conn.cursor()
+        # CREATING A CONNECT USING FOREIGN KEY
         cursor.execute("""CREATE TABLE IF NOT EXISTS exercises (
             exercise_id INTEGER PRIMARY KEY,
             name TEXT NOT NULL UNIQUE,
@@ -35,6 +40,7 @@ class WorkoutDatabase:
             weight REAL NOT NULL,
             FOREIGN KEY (exercise_id) REFERENCES exercises(exercise_id)
         )""")
+        #ADD DEFAULT EXERCISE IF EMPTY
         cursor.execute("SELECT COUNT(*) FROM exercises")
         if cursor.fetchone()[0] == 0:
             for exercise in EXERCISES:
@@ -43,7 +49,7 @@ class WorkoutDatabase:
                     exercise
                 )
         self.conn.commit()
-
+    # EXERCISE FOR DROP DOWN
     def get_exercises(self):
         cursor = self.conn.cursor()
         cursor.execute("SELECT exercise_id, name, muscle_group FROM exercises "
@@ -59,6 +65,7 @@ class WorkoutDatabase:
                           ORDER BY w.date DESC, w.workout_id DESC""")
         return cursor.fetchall()
 
+    # JOINING TABLES
     def get_workout(self, workout_id):
         cursor = self.conn.cursor()
         cursor.execute("""SELECT exercise_id, date, sets, reps, weight
@@ -66,6 +73,7 @@ class WorkoutDatabase:
                        (workout_id,))
         return cursor.fetchone()
 
+    #ADD & SAVE FOR WORKOUT
     def add_workout(self, exercise_id, date, sets, reps, weight):
         cursor = self.conn.cursor()
         cursor.execute("""INSERT INTO workouts
@@ -74,6 +82,7 @@ class WorkoutDatabase:
                        (exercise_id, date, sets, reps, weight))
         self.conn.commit()
 
+    # UPDATE EXIST WORKOUT
     def update_workout(self, workout_id, exercise_id, date, sets, reps, weight):
         cursor = self.conn.cursor()
         cursor.execute("""UPDATE workouts SET exercise_id = ?, date = ?,
@@ -81,11 +90,13 @@ class WorkoutDatabase:
                        (exercise_id, date, sets, reps, weight, workout_id))
         self.conn.commit()
 
+    #DELETE A WORKOUT
     def delete_workout(self, workout_id):
         cursor = self.conn.cursor()
         cursor.execute("DELETE FROM workouts WHERE workout_id = ?", (workout_id,))
         self.conn.commit()
 
+    #GETTING DATA FOR A SELECTED EXERCISE
     def get_progress_history(self, exercise_id):
         cursor = self.conn.cursor()
         cursor.execute("""SELECT date, weight FROM workouts
@@ -93,6 +104,7 @@ class WorkoutDatabase:
                        (exercise_id,))
         return cursor.fetchall()
 
+    #RETRIEVING DATA OF COUNT, MAX WEIGHT AND AVG FROM DATA BASE
     def get_exercise_stats(self, exercise_id):
         cursor = self.conn.cursor()
         cursor.execute("""SELECT COUNT(*), MAX(weight), AVG(weight)

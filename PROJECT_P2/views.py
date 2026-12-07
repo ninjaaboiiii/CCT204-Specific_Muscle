@@ -150,15 +150,23 @@ class ExerciseProgressWindow(tk.Toplevel):
         self.exercises = database.get_exercises()
         self.title("Exercise Progress")
         self.geometry("600x430")
+
+        #EXERCISE DROPPING DOWN
         self.exercise_var = tk.StringVar(value=self.exercises[0][1])
         frame = ttk.Frame(self, padding=18)
         frame.pack(fill="both", expand=True)
+
+        #TITLES
         ttk.Label(frame, text="Exercise Progress", font=("Arial", 18, "bold")).pack(anchor="w")
         ttk.Label(frame, text="Select exercise").pack(anchor="w", pady=(12, 4))
+
+        #SELECTING AN EXERCISE
         box = ttk.Combobox(frame, textvariable=self.exercise_var, state="readonly",
                            values=[exercise[1] for exercise in self.exercises])
         box.pack(fill="x")
         box.bind("<<ComboboxSelected>>", self.refresh)
+
+        #CREATING HISTORY TABLE
         self.summary = ttk.Label(frame, text="")
         self.summary.pack(anchor="w", pady=12)
         ttk.Label(frame, text="Weight history (oldest to newest)").pack(anchor="w")
@@ -170,10 +178,14 @@ class ExerciseProgressWindow(tk.Toplevel):
         self.tree.heading("Weight", text="Weight (lbs)")
         self.tree.column("Date", width=150)
         self.tree.column("Weight", width=150)
+
+        #SCROLL BAR
         scrollbar = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
+
+        #CLOSING
         ttk.Button(frame, text="Close", command=self.destroy).pack(anchor="e")
         self.refresh()
         self.focus_set()

@@ -1,9 +1,7 @@
-"""FitTrack main application and workout history."""
+
 import sqlite3
-import tkinter as tk
 import customtkinter as ctk
 from tkinter import ttk, messagebox
-
 from database import WorkoutDatabase
 from views import ExerciseProgressWindow, WorkoutWindow
 
@@ -53,13 +51,14 @@ class Application(ctk.CTk):
         toolbar = ctk.CTkFrame(sidebar, fg_color="transparent")
         toolbar.pack( padx=18, pady=14)
 
+        # CREATING BUTTONS FOR THE SIDE BARS
         for text, command in [("Log Workout", self.open_workout_form), ("Edit Selected", self.edit_workout),
                               ("Delete Selected", self.delete_workout), ("View Progress", self.open_progress)]:
 
         #CREATING MODERN BUTTON
             ctk.CTkButton(toolbar, text=text, command=command).pack(fill = "x", pady=6)
 
-
+        #CREATE WORKOUT HISTORY TABLE
         table = ttk.Frame(content)
         table.pack(fill="both", expand=True)
         columns = ("Date", "Exercise", "Sets", "Reps", "Weight (lbs)")
@@ -68,6 +67,8 @@ class Application(ctk.CTk):
         for column, width in zip(columns, (120, 210, 65, 65, 100)):
             self.tree.heading(column, text=column)
             self.tree.column(column, width=width, minwidth=55, anchor="center")
+
+        #SCROLL FOR WORKOUTS
         scrollbar = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
@@ -76,6 +77,7 @@ class Application(ctk.CTk):
         self.status = ctk.CTkLabel(content, text="")
         self.status.pack(anchor="w", pady=(10, 0))
 
+    #REFRESH AFTER CHANGES
     def refresh_workout_history(self):
         for item in self.tree.get_children():
             self.tree.delete(item)
@@ -84,19 +86,17 @@ class Application(ctk.CTk):
         #ADD XP, INCENTIVE TO ADD WORKOUTS
         xp = len(records) * 20
         level = xp // 100 + 1
-        progress = (xp % 100 ) / 100
 
         #DISPLAYS XP LINE
         self.xp_label.configure(text=f"Level {level} | {xp % 100}/100 XP")
 
+        # SAVED WORKOUTS FROM SQLITE
         for record in records:
             self.tree.insert("", "end", iid=str(record[0]), values=record[1:])
         self.status.configure(text=f"{len(records)} workout entries" if records else
                            "No entries yet. Select Log Workout to begin.")
 
-
-
-
+    # GETTING THE SELECTED WORKOUT
     def selected_workout_id(self):
         selected = self.tree.selection()
         if not selected:
@@ -127,11 +127,13 @@ class Application(ctk.CTk):
     def open_progress(self):
         ExerciseProgressWindow(self, self.database)
 
+    # CLOSING THE DATABASE AND APPLICATION
     def close_application(self):
         self.database.close()
         self.destroy()
 
 
+#START APPLICATION
 if __name__ == "__main__":
     database = WorkoutDatabase("ChestTracking.db")
     Application(database).mainloop()
